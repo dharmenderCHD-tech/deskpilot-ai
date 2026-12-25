@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101d35">
+  <title>DeskPilot AI · Operations workspace</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#" data-screen-link="dashboard" aria-label="DeskPilot AI home">
+        <span class="brand-mark">D</span><span class="brand-name">DeskPilot</span>
+      </a>
+      <div class="workspace-label">
+        <span>OPERATIONS WORKSPACE</span>
+        <strong>Service desk <span aria-hidden="true">⌄</span></strong>
+      </div>
+      <nav class="primary-nav" aria-label="Primary navigation">
+        <button class="nav-item active" data-screen="dashboard"><img src="{{ url_for('static', filename='icons/dashboard.svg') }}" alt=""><span>Dashboard</span></button>
+        <button class="nav-item" data-screen="review"><img src="{{ url_for('static', filename='icons/review.svg') }}" alt=""><span>Ticket Inbox</span></button>
+        <button class="nav-item" id="nav-new-ticket"><span class="nav-add-icon" aria-hidden="true">+</span><span>New Ticket</span></button>
+        <button class="nav-item" data-screen="scenarios"><img src="{{ url_for('static', filename='icons/scenario.svg') }}" alt=""><span>Scenario Lab</span></button>
+        <button class="nav-item" data-screen="policies"><img src="{{ url_for('static', filename='icons/policy.svg') }}" alt=""><span>Knowledge Base</span></button>
+        <button class="nav-item" data-screen="evaluation"><img src="{{ url_for('static', filename='icons/review.svg') }}" alt=""><span>Evaluation</span></button>
+        <button class="nav-item" data-screen="audit"><img src="{{ url_for('static', filename='icons/audit.svg') }}" alt=""><span>Audit history</span></button>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="oversight-note">
+          <strong>Built for human judgment</strong>
+          <p>AI drafts. Policy rules evaluate.<br>You make the final call.</p>
+        </div>
+        <div class="reviewer">
+          <strong>DeskPilot reviewer</strong>
+          <span>Local demo workspace · <button type="button" class="text-button" id="open-help">Help</button></span>
+        </div>
+      </div>
+    </aside>
+
+    <main class="workspace">
+      <header class="topbar">
+        <div class="breadcrumbs"><span>Workspace</span><span class="crumb-separator">/</span><strong id="breadcrumb">Dashboard</strong></div>
+        <div class="topbar-actions"><span class="system-status"><i></i>Triage assistant ready</span><span class="topbar-divider"></span><button class="text-button help-link" id="open-help-top">Help center <span aria-hidden="true">↗</span></button></div>
+      </header>
+
+      <div class="page-content">
+        <section class="screen active" id="screen-dashboard" data-title="Dashboard">
+          <div class="page-heading">
+            <div><h1>A clearer view of every ticket.</h1><p class="page-subtitle"><span id="today-label"></span><span class="dot-separator">·</span>Your support operations at a glance</p></div>
+            <div class="heading-actions">
+              <label class="sr-only" for="dashboard-period">Dashboard time range</label>
+              <select id="dashboard-period" class="button-select"><option value="7d">Last 7 days</option><option value="30d">Last 30 days</option></select>
+              <button type="button" class="button button-primary" id="new-ticket-button"><span aria-hidden="true">＋</span> New ticket</button>
+            </div>
+          </div>
+
+          <div class="trust-banner">
+            <div><strong>Confidence in the process. Control over the outcome.</strong><p>Recommendations cite matching runbooks when available. Every final decision belongs to a reviewer.</p></div>
+            <button type="button" class="banner-link" id="open-how-it-works">How it works <span aria-hidden="true">↗</span></button>
+          </div>
+
+          <div class="metric-grid" id="dashboard-metrics" aria-live="polite">
+            <article class="metric-card"><span>Awaiting review</span><strong id="metric-open">—</strong><small>Current open ticket queue</small></article>
+            <article class="metric-card"><span>Resolved</span><strong id="metric-resolved">—</strong><small>Tickets marked resolved</small></article>
+            <article class="metric-card"><span>Tickets in system</span><strong id="metric-total">—</strong><small>All persisted tickets</small></article>
+            <article class="metric-card"><span>Reviewer decisions</span><strong id="metric-reviewer-changes">—</strong><small>Saved human reviews</small></article>
+          </div>
+
+          <div class="analytics-grid">
+            <article class="panel volume-panel">
+              <div class="panel-title-row"><h2>Ticket volume</h2><div class="chart-legend"><span><i class="legend-dot open-dot"></i>Open</span><span><i class="legend-dot complete-dot"></i>Resolved / closed</span></div></div>
+              <div class="chart" id="volume-chart" aria-label="Ticket volume by day"></div>
+              <div class="panel-foot"><strong id="period-total">0 tickets</strong><span id="period-dates"></span></div>
+            </article>
+            <article class="panel outcomes-panel">
+              <h2>Ticket outcomes</h2><p class="panel-caption">Status from the persisted ticket queue.</p>
+              <div class="outcome-row"><div><span>Open</span><strong id="outcome-open">0 <small>0%</small></strong></div><div class="progress-track"><span id="bar-open" class="progress-fill open-fill"></span></div></div>
+              <div class="outcome-row"><div><span>Resolved</span><strong id="outcome-resolved">0 <small>0%</small></strong></div><div class="progress-track"><span id="bar-resolved" class="progress-fill resolved-fill"></span></div></div>
+              <div class="outcome-row"><div><span>Closed</span><strong id="outcome-closed">0 <small>0%</small></strong></div><div class="progress-track"><span id="bar-closed" class="progress-fill closed-fill"></span></div></div>
+            </article>
+          </div>
+
+          <article class="panel queue-panel">
+            <div class="panel-title-row queue-title-row"><div><div class="title-with-count"><h2>Your ticket inbox</h2><span class="count-pill" id="open-count-pill">0 open</span></div></div><button class="link-button" data-screen-link="review">View all tickets <span aria-hidden="true">→</span></button></div>
+            <div class="table-toolbar">
+              <div class="segmented-control"><button class="segment active" data-preview-status="">All tickets</button><button class="segment" data-preview-status="open">Open queue</button></div>
+              <label class="search-box"><span aria-hidden="true">⌕</span><input id="dashboard-search" type="search" placeholder="Search title or description"></label>
+              <button type="button" class="button button-outline filter-button" data-screen-link="review">Filters <span aria-hidden="true">⌄</span></button>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead><tr><th>Ticket</th><th>Category</th><th>Priority</th><th>Route</th><th>Status</th><th>Received</th></tr></thead>
+                <tbody id="dashboard-ticket-rows"><tr><td class="table-message" colspan="6">Loading tickets…</td></tr></tbody>
+              </table>
+            </div>
+            <div class="table-footer"><span id="dashboard-ticket-count">Showing 0 tickets</span><button class="link-button" data-screen-link="review">Open review queue <span aria-hidden="true">→</span></button></div>
+          </article>
+        </section>
+
+        <section class="screen" id="screen-review" data-title="Ticket Inbox">
+          <div class="page-heading compact-heading"><div><h1>Ticket Inbox</h1><p class="page-subtitle">Inspect triage evidence and record a human decision.</p></div><button class="button button-primary" id="new-ticket-button-review"><span aria-hidden="true">＋</span> New ticket</button></div>
+          <article class="panel full-queue-panel">
+            <div class="panel-title-row"><div class="title-with-count"><h2>Ticket queue</h2><span class="count-pill" id="queue-count">0 tickets</span></div></div>
+            <div class="table-toolbar">
+              <div class="segmented-control"><button class="segment active" data-queue-status="">All tickets</button><button class="segment" data-queue-status="open">Open queue</button><button class="segment" data-queue-status="resolved">Resolved</button><button class="segment" data-queue-status="closed">Closed</button></div>
+              <label class="search-box"><span aria-hidden="true">⌕</span><input id="queue-search" type="search" placeholder="Search title or description"></label>
+              <label class="sr-only" for="category-filter">Filter by category</label>
+              <select class="button-select filter-select" id="category-filter"><option value="">All categories</option><option>VPN</option><option>Email</option><option>Account</option><option>Hardware</option><option>Software</option><option>Outage</option><option>Unknown</option></select>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead><tr><th>Ticket</th><th>Category</th><th>Priority</th><th>Route</th><th>Status</th><th>Received</th></tr></thead>
+                <tbody id="queue-ticket-rows"></tbody>
+              </table>
+            </div>
+            <div class="table-footer"><span id="queue-range"></span><div class="pagination"><button type="button" id="queue-prev">← Previous</button><span id="queue-page-label">1</span><button type="button" id="queue-next">Next →</button></div></div>
+          </article>
+          <article class="panel detail-panel hidden" id="ticket-detail" aria-live="polite"></article>
+        </section>
+
+        <section class="screen" id="screen-scenarios" data-title="Scenario Lab">
+          <div class="page-heading compact-heading"><div><h1>Scenario Lab</h1><p class="page-subtitle">Run a side-by-side triage dry run without creating tickets.</p></div></div>
+          <article class="panel comparison-panel">
+            <div class="panel-title-row"><div><h2>Test two scenarios</h2><p class="panel-caption">Use the normal Python triage and retrieval flow; VPN and Email cases also use the read-only status check.</p></div><button type="button" class="button button-outline" id="load-vpn-examples">Load VPN examples</button></div>
+            <div class="scenario-input-grid">
+              <label>Scenario A title<input id="scenario-a-title" maxlength="200" placeholder="e.g. VPN unavailable for remote staff"></label>
+              <label>Scenario B title<input id="scenario-b-title" maxlength="200" placeholder="e.g. VPN fails only on office Wi-Fi"></label>
+              <label>Scenario A description<textarea id="scenario-a-description" rows="4" maxlength="5000" placeholder="Describe symptoms, scope, and error messages…"></textarea></label>
+              <label>Scenario B description<textarea id="scenario-b-description" rows="4" maxlength="5000" placeholder="Describe symptoms, scope, and error messages…"></textarea></label>
+            </div>
+            <div class="scenario-run-row"><p class="panel-caption">Dry runs are not saved to the ticket queue or audit history.</p><button type="button" class="button button-primary" id="run-scenarios">Analyze both scenarios</button></div>
+            <p class="form-error hidden" id="scenario-error" role="alert"></p>
+            <div id="scenario-dry-run-results" class="comparison-results hidden" aria-live="polite"></div>
+          </article>
+          <article class="panel comparison-panel">
+            <div class="panel-title-row"><div><h2>Compare saved tickets</h2><p class="panel-caption">Inspect the stored outcomes, recommendations, and evidence for two tickets already in the queue.</p></div><button type="button" class="button button-outline" id="refresh-comparison">Refresh tickets</button></div>
+            <div class="comparison-selectors"><label>Scenario A<select id="scenario-a" class="button-select wide-select"><option value="">Select a ticket</option></select></label><span class="versus">VS</span><label>Scenario B<select id="scenario-b" class="button-select wide-select"><option value="">Select a ticket</option></select></label><button type="button" class="button button-primary compare-button" id="compare-button">Compare</button></div>
+            <div id="comparison-results" class="comparison-results hidden"></div>
+            <p id="comparison-empty" class="empty-note">Select two different tickets to see their saved triage results.</p>
+          </article>
+        </section>
+
+        <section class="screen" id="screen-policies" data-title="Knowledge Base">
+          <div class="page-heading compact-heading"><div><h1>Knowledge Base</h1><p class="page-subtitle">Read-only runbook guidance used by the triage assistant.</p></div></div>
+          <article class="panel policy-panel">
+            <div class="panel-title-row"><div><h2>Runbooks</h2><p class="panel-caption">The runbooks available for retrieval and citation.</p></div><label class="search-box policy-search"><span aria-hidden="true">⌕</span><input id="policy-search" type="search" placeholder="Search runbooks"></label></div>
+            <div id="policy-list" class="policy-list"><p class="table-message">Loading runbooks…</p></div>
+          </article>
+        </section>
+
+        <section class="screen" id="screen-evaluation" data-title="Evaluation">
+          <div class="page-heading compact-heading"><div><h1>Evaluation</h1><p class="page-subtitle">Measured results from the checked-in deterministic ground-truth cases.</p></div><button type="button" class="button button-outline" id="refresh-evaluation">Refresh results</button></div>
+          <div class="evaluation-notice"><strong>Offline rule evaluation · <span id="evaluation-sample-size">—</span> cases</strong><p>These results measure category, priority, and route rules only. They are not LLM quality, citation, or production performance metrics.</p></div>
+          <div class="metric-grid evaluation-metrics" id="evaluation-metrics" aria-live="polite">
+            <article class="metric-card"><span>Category accuracy</span><strong id="evaluation-category">—</strong><small id="evaluation-category-count">Waiting for results</small></article>
+            <article class="metric-card"><span>Priority accuracy</span><strong id="evaluation-priority">—</strong><small id="evaluation-priority-count">Waiting for results</small></article>
+            <article class="metric-card"><span>Routing accuracy</span><strong id="evaluation-route">—</strong><small id="evaluation-route-count">Waiting for results</small></article>
+            <article class="metric-card"><span>All fields match</span><strong id="evaluation-passed">—</strong><small>Cases matching all three expected outputs</small></article>
+          </div>
+          <article class="panel evaluation-panel">
+            <div class="panel-title-row"><div><h2>Ground-truth cases</h2><p class="panel-caption">Expected labels are defined in <code>evaluate.py</code>; actual outputs come from the deterministic routing functions.</p></div></div>
+            <div class="table-scroll"><table class="data-table"><thead><tr><th>Case</th><th>Expected</th><th>Actual</th><th>Result</th></tr></thead><tbody id="evaluation-rows"><tr><td class="table-message" colspan="4">Loading evaluation…</td></tr></tbody></table></div>
+          </article>
+        </section>
+
+        <section class="screen" id="screen-audit" data-title="Audit history">
+          <div class="page-heading compact-heading"><div><h1>Audit history</h1><p class="page-subtitle">Trace triage and reviewer changes recorded against tickets.</p></div></div>
+          <article class="panel audit-panel">
+            <div class="panel-title-row"><div><h2>Activity log</h2><p class="panel-caption">Audit entries are read from the application database.</p></div></div>
+            <div class="table-toolbar">
+              <label class="search-box"><span aria-hidden="true">⌕</span><input id="audit-search" type="search" placeholder="Search ticket or activity"></label>
+              <label class="sr-only" for="audit-action">Filter activity</label><select class="button-select filter-select" id="audit-action"><option value="">All activity</option><option value="triaged">Triage events</option><option value="reviewed">Reviewer changes</option><option value="seeded">Seed events</option></select>
+            </div>
+            <div class="table-scroll"><table class="data-table"><thead><tr><th>Ticket</th><th>Activity</th><th>Details</th><th>Actor</th><th>Time</th></tr></thead><tbody id="audit-rows"></tbody></table></div>
+            <div class="table-footer"><span id="audit-count"></span><button type="button" class="link-button" id="refresh-audit">Refresh history</button></div>
+          </article>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <dialog class="modal" id="new-ticket-dialog">
+    <form method="dialog" class="modal-close-row"><button class="icon-button" aria-label="Close">×</button></form>
+    <div class="modal-heading"><p class="eyebrow">NEW INTAKE</p><h2>Analyze a support ticket</h2><p>Python triage rules, runbook retrieval, and optional model assistance will assess the request.</p></div>
+    <form id="triage-form" class="intake-form">
+      <label>Issue title<input id="title" name="title" maxlength="200" placeholder="e.g. VPN disconnecting in office" required></label>
+      <label>Description<textarea id="description" name="description" rows="5" maxlength="5000" placeholder="Describe symptoms, affected users, location, and error messages…" required></textarea></label>
+      <div class="examples"><span>Try an example</span><button type="button" data-example="vpn-outage">Widespread VPN</button><button type="button" data-example="vpn-network">Office Wi-Fi</button></div>
+      <p class="form-error hidden" id="triage-error" role="alert"></p>
+      <div class="modal-actions"><button type="button" class="button button-outline" id="cancel-new-ticket">Cancel</button><button class="button button-primary" type="submit" id="triage-submit">Analyze ticket <span aria-hidden="true">→</span></button></div>
+    </form>
+    <div id="triage-result" class="triage-result hidden" aria-live="polite"></div>
+  </dialog>
+
+  <dialog class="modal help-modal" id="help-dialog">
+    <form method="dialog" class="modal-close-row"><button class="icon-button" aria-label="Close">×</button></form>
+    <div class="modal-heading"><p class="eyebrow">DESKPILOT AI</p><h2>How triage works</h2><p>Python determines category, priority, and route; runbooks and read-only service status provide evidence; a human reviewer can change the final route or status.</p></div>
+    <div class="help-list"><div><strong>1. Submit</strong><p>Ticket text is validated and common email, phone, and IP patterns are redacted.</p></div><div><strong>2. Assess</strong><p>Deterministic rules route the ticket and lexical retrieval selects matching runbooks.</p></div><div><strong>3. Review</strong><p>Inspect the evidence and record a reviewer change. Every override is written to ticket audit history.</p></div></div>
+  </dialog>
+
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</body>
+</html>

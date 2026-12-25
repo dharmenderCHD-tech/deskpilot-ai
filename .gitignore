@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+instance/
+*.db
+.env
+ACCEPTANCE_TEST_CASES.md
+Audit-Scope-And-Validation.md
+.DS_Store
+docs/
